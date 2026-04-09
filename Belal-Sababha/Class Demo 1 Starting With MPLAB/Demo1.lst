@@ -1,0 +1,68 @@
+MPASM  5.50                         DEMO1.ASM   4-9-2026  10:48:06         PAGE  1
+
+
+LOC  OBJECT CODE     LINE SOURCE TEXT
+  VALUE
+
+                      00001 ; ============================================================
+                      00002 ; Target MCU : PIC16F84A
+                      00003 ; Description: Simple program demonstrating program flow,
+                      00004 ;              bank switching, and PORT/TRIS configuration
+                      00005 ; ============================================================
+                      00006 
+0000                  00007         ORG 0x00          ; Reset vector: execution starts here after reset
+0000   3020           00008         MOVLW 0x20        ; Load literal value 0x20 into W register (Working register)
+0001   2820           00009         GOTO 0x20         ; Jump to program location 0x20
+                      00010 
+                      00011 ; ------------------------------------------------------------
+                      00012 ; Main Program
+                      00013 ; ------------------------------------------------------------
+0020                  00014         ORG 0x20          ; Place main code starting at address 0x20
+                      00015 
+0020   3E01           00016         ADDLW 0x01        ; W = W + 1 (increment W register)
+                      00017 
+                      00018         ; TRISB = 0xF0 
+0021   1683           00019         BSF 0x03, 5       ; Set RP0 bit in STATUS register ? switch to Bank 1
+                      00020                           ; (needed to access TRIS registers)
+0022   30F0           00021         MOVLW 0xF0        ; Load 11110000 into W
+0023   0086           00022         MOVWF 0x06        ; TRISB = 0xF0 ? upper 4 bits input, lower 4 bits output
+                      00023 
+                      00024         ; PORTB = 0xFF
+0024   1283           00025         BCF 0x03, 5       ; Clear RP0 bit ? switch back to Bank 0
+0025   30FF           00026         MOVLW 0xFF        ; Load 0xFF into W
+0026   0086           00027         MOVWF 0x06        ; PORTB = 0xFF ? set all PORTB pins HIGH
+                      00028 
+0027   018C           00029         CLRF 0x0C         ; Clear register at address 0x0C (general-purpose register)
+                      00030 
+                      00031 ; ------------------------------------------------------------
+                      00032 ; Infinite Loop
+                      00033 ; ------------------------------------------------------------
+0028   2828           00034 here:   GOTO here         ; Stay here forever (halt program execution)
+                      00035 
+                      00036         END               ; End of program (assembler directive)
+MPASM  5.50                         DEMO1.ASM   4-9-2026  10:48:06         PAGE  2
+
+
+SYMBOL TABLE
+  LABEL                             VALUE 
+
+__16F84A                          00000001
+__DEBUG                           1
+here                              00000028
+
+
+MEMORY USAGE MAP ('X' = Used,  '-' = Unused)
+
+0000 : XX-------------- ---------------- XXXXXXXXX------- ----------------
+
+All other memory blocks unused.
+
+Program Memory Words Used:    11
+Program Memory Words Free:  1013
+
+
+Errors   :     0
+Warnings :     0 reported,     0 suppressed
+Messages :     0 reported,     0 suppressed
+
+
